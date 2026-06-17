@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  <link rel="icon" href="download (3).jpg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open Milk Tracker</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f8f5;
+    --surface: #ffffff;
+    --border: #e2e4de;
+    --text: #1a1c18;
+    --muted: #6b7063;
+    --accent: #2a6b3c;
+    --accent-light: #e6f2ea;
+    --warn-bg: #fff8e6;
+    --warn-text: #7a4f00;
+    --bad-bg: #fcecea;
+    --bad-text: #9b1c1c;
+    --ok-bg: #e8f5ee;
+    --ok-text: #1a5c32;
+    --radius: 12px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.07);
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .container { max-width: 720px; margin: 0 auto; }
+
+  header { margin-bottom: 2rem; }
+  header h1 { font-size: 1.6rem; font-weight: 600; color: var(--text); }
+  header p { font-size: 0.875rem; color: var(--muted); margin-top: 4px; }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 1.75rem;
+  }
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .metric-label { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin-bottom: 4px; }
+  .metric-num { font-size: 1.75rem; font-weight: 600; }
+
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1.75rem;
+    box-shadow: var(--shadow);
+  }
+  .form-card h2 { font-size: 0.9rem; font-weight: 600; margin-bottom: 1rem; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr auto;
+    gap: 10px;
+    align-items: end;
+  }
+
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+  .field input, .field select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+
+  .btn-add {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-add:hover { background: #1f5230; }
+
+  .section-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 1.25rem 0 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .section-label span.dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  .product-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.875rem 1.125rem;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow);
+    transition: transform .1s;
+  }
+  .product-card:hover { transform: translateY(-1px); }
+
+  .product-icon {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .product-info { flex: 1; min-width: 0; }
+  .product-name { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .product-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    flex-shrink: 0;
+  }
+
+  .btn-remove {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 16px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    line-height: 1;
+    transition: color .15s, background .15s;
+  }
+  .btn-remove:hover { color: var(--bad-text); background: var(--bad-bg); }
+
+  .empty {
+    text-align: center;
+    padding: 3rem 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .empty-icon { font-size: 2.5rem; display: block; margin-bottom: 8px; }
+
+  @media (max-width: 560px) {
+    .form-grid { grid-template-columns: 1fr 1fr; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .btn-add { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🥛 Open Milk Tracker</h1>
+    <p>Log opened milk products and track freshness before they expire.</p>
+  </header>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">Total open</div>
+      <div class="metric-num" id="m-total">0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Good</div>
+      <div class="metric-num" id="m-ok" style="color:#1a5c32">0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Use soon</div>
+      <div class="metric-num" id="m-warn" style="color:#7a4f00">0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Expired</div>
+      <div class="metric-num" id="m-bad" style="color:#9b1c1c">0</div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <h2>Add open product</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label for="pname">Product name</label>
+        <input id="pname" type="text" placeholder="e.g. Organic whole milk">
+      </div>
+      <div class="field">
+        <label for="ptype">Type</label>
+        <select id="ptype">
+          <option>Whole milk</option>
+          <option>Skim milk</option>
+          <option>2% milk</option>
+          <option>Oat milk</option>
+          <option>Almond milk</option>
+          <option>Soy milk</option>
+          <option>Cream</option>
+          <option>Half &amp; half</option>
+          <option>Buttermilk</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pdate">Date opened</label>
+        <input id="pdate" type="date">
+      </div>
+      <div class="field">
+        <button class="btn-add" onclick="addProduct()">+ Add</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="list-bad" style="display:none">
+    <div class="section-label"><span class="dot" style="background:#e24b4b"></span> Expired</div>
+    <div id="cards-bad"></div>
+  </div>
+  <div id="list-warn" style="display:none">
+    <div class="section-label"><span class="dot" style="background:#e9a320"></span> Use within 2 days</div>
+    <div id="cards-warn"></div>
+  </div>
+  <div id="list-ok" style="display:none">
+    <div class="section-label"><span class="dot" style="background:#2a6b3c"></span> Good</div>
+    <div id="cards-ok"></div>
+  </div>
+
+  <div id="empty" class="empty">
+    <span class="empty-icon">🥛</span>
+    No open products yet — add one above.
+  </div>
+</div>
+
+<script>
+  const SHELF = {
+    'Whole milk':5,'Skim milk':5,'2% milk':5,'Oat milk':7,'Almond milk':7,
+    'Soy milk':7,'Cream':5,'Half & half':6,'Buttermilk':14,'Other':5
+  };
+  const ICONS = {
+    'Whole milk':'🥛','Skim milk':'🥛','2% milk':'🥛','Oat milk':'🌾','Almond milk':'🌰',
+    'Soy milk':'🫘','Cream':'🍦','Half & half':'☕','Buttermilk':'🧈','Other':'🥛'
+  };
+  const ICON_BG = {
+    'Whole milk':'#dff0ff','Skim milk':'#dff0ff','2% milk':'#dff0ff','Oat milk':'#fdf3dc',
+    'Almond milk':'#f5ead6','Soy milk':'#e7f5dc','Cream':'#fffbe6','Half & half':'#f5eadc',
+    'Buttermilk':'#fdf0e0','Other':'#eef3ee'
+  };
+
+  let products = JSON.parse(localStorage.getItem('milk_tracker_v2') || '[]');
+
+  const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+
+  document.getElementById('pdate').valueAsDate = new Date();
+
+  function daysLeft(openedStr, type) {
+    const opened = new Date(openedStr + 'T00:00:00');
+    const shelf = SHELF[type] || 5;
+    const expires = new Date(opened);
+    expires.setDate(expires.getDate() + shelf);
+    return Math.round((expires - today()) / 86400000);
+  }
+
+  function statusOf(days) {
+    if (days < 0) return 'bad';
+    if (days <= 2) return 'warn';
+    return 'ok';
+  }
+
+  function save() { localStorage.setItem('milk_tracker_v2', JSON.stringify(products)); }
+
+  function addProduct() {
+    const name = document.getElementById('pname').value.trim();
+    const type = document.getElementById('ptype').value;
+    const date = document.getElementById('pdate').value;
+    if (!date) { alert('Please set the date opened.'); return; }
+    products.push({ id: Date.now(), name: name || type, type, date });
+    save(); render();
+    document.getElementById('pname').value = '';
+    document.getElementById('pdate').valueAsDate = new Date();
+  }
+
+  function remove(id) {
+    if (!confirm('Remove this product?')) return;
+    products = products.filter(p => p.id !== id);
+    save(); render();
+  }
+
+  function render() {
+    const grouped = { ok:[], warn:[], bad:[] };
+    products.forEach(p => {
+      const days = daysLeft(p.date, p.type);
+      grouped[statusOf(days)].push({...p, days});
+    });
+
+    ['ok','warn','bad'].forEach(s => {
+      document.getElementById('list-' + s).style.display = grouped[s].length ? '' : 'none';
+      document.getElementById('cards-' + s).innerHTML = grouped[s].map(p => {
+        const label = p.days < 0 ? `Expired ${Math.abs(p.days)} day${Math.abs(p.days)===1?'':'s'} ago`
+                    : p.days === 0 ? 'Expires today!'
+                    : `${p.days} day${p.days===1?'':'s'} left`;
+        const styles = s === 'ok'
+          ? `background:var(--ok-bg);color:var(--ok-text)`
+          : s === 'warn'
+          ? `background:var(--warn-bg);color:var(--warn-text)`
+          : `background:var(--bad-bg);color:var(--bad-text)`;
+        const bg = ICON_BG[p.type] || '#eef3ee';
+        const opened = new Date(p.date + 'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+        return `<div class="product-card">
+          <div class="product-icon" style="background:${bg}">${ICONS[p.type]||'🥛'}</div>
+          <div class="product-info">
+            <div class="product-name">${p.name}</div>
+            <div class="product-meta">${p.type} · Opened ${opened} · ${SHELF[p.type]||5}d shelf life</div>
+          </div>
+          <span class="badge" style="${styles}">${label}</span>
+          <button class="btn-remove" onclick="remove(${p.id})" title="Remove">✕</button>
+        </div>`;
+      }).join('');
+    });
+
+    document.getElementById('m-total').textContent = products.length;
+    document.getElementById('m-ok').textContent = grouped.ok.length;
+    document.getElementById('m-warn').textContent = grouped.warn.length;
+    document.getElementById('m-bad').textContent = grouped.bad.length;
+    document.getElementById('empty').style.display = products.length ? 'none' : '';
+  }
+
+  render();
+</script>
+</body>
+</html>
